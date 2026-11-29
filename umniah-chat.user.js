@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Umniah - Genesys Messenger demo (ML)
-// @version      1.3
+// @version      1.4
 // @description  Shows the Genesys Cloud Messenger (Layla, AVA) on umniah.com in this browser only, with a branded Layla launcher, and hides Umniah's current chat widget.
 // @match        https://www.umniah.com/*
 // @match        https://umniah.com/*
@@ -15,7 +15,7 @@
   var css = 'iframe[src*="sprinklr" i],iframe[id*="spr" i],iframe[name*="spr" i],iframe[title*="sprinklr" i],' +
     '[id^="spr-"],[id*="sprinklr" i],[class*="sprinklr" i],[class^="spr-"],[class*=" spr-"]{display:none!important;visibility:hidden!important}' +
     /* open the Genesys window on the right, next to Layla's button */
-    '.genesys-mxg-container-frame{left:auto!important;right:20px!important}';
+    '.genesys-mxg-container-frame,.genesys-mxg-launcher-frame{left:auto!important;right:20px!important}';
   function addCss() {
     if (document.getElementById('ist-hide-spr')) return;
     var s = document.createElement('style'); s.id = 'ist-hide-spr'; s.textContent = css;
@@ -98,8 +98,9 @@
           if (sent) return; sent = true;
           Genesys('command', 'MessagingService.sendMessage', { message: text }, function () {}, function () {});
         };
-        Genesys('subscribe', 'MessagingService.ready', function () { setTimeout(send, 600); });
-        setTimeout(send, 2500);
+        // send the customer's choice right after Layla's greeting, so she answers it
+        Genesys('subscribe', 'MessagingService.messagesReceived', function () { setTimeout(send, 900); });
+        setTimeout(send, 9000);
       }
     }
     btn.onclick = function () { show(!shown); };

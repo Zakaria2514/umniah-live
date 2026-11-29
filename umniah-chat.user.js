@@ -1,6 +1,8 @@
 // ==UserScript==
 // @name         Umniah - Genesys Messenger demo (ML)
-// @version      1.4
+// @version      1.5
+// @updateURL    https://zakaria2514.github.io/umniah-live/umniah-chat.user.js
+// @downloadURL  https://zakaria2514.github.io/umniah-live/umniah-chat.user.js
 // @description  Shows the Genesys Cloud Messenger (Layla, AVA) on umniah.com in this browser only, with a branded Layla launcher, and hides Umniah's current chat widget.
 // @match        https://www.umniah.com/*
 // @match        https://umniah.com/*
@@ -99,8 +101,11 @@
           Genesys('command', 'MessagingService.sendMessage', { message: text }, function () {}, function () {});
         };
         // send the customer's choice right after Layla's greeting, so she answers it
-        Genesys('subscribe', 'MessagingService.messagesReceived', function () { setTimeout(send, 900); });
-        setTimeout(send, 9000);
+        Genesys('subscribe', 'MessagingService.messagesReceived', function (e) {
+          var d = (e && e.data) || e || {}, ms = d.messages || (d.message ? [d.message] : []);
+          for (var i = 0; i < ms.length; i++) { if (ms[i] && ms[i].direction === 'Outbound') { setTimeout(send, 900); return; } }
+        });
+        setTimeout(send, 12000);
       }
     }
     btn.onclick = function () { show(!shown); };

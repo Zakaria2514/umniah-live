@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Umniah - Genesys Messenger demo (ML)
-// @version      1.5
+// @version      1.6
 // @updateURL    https://zakaria2514.github.io/umniah-live/umniah-chat.user.js
 // @downloadURL  https://zakaria2514.github.io/umniah-live/umniah-chat.user.js
 // @description  Shows the Genesys Cloud Messenger (Layla, AVA) on umniah.com in this browser only, with a branded Layla launcher, and hides Umniah's current chat widget.
@@ -86,7 +86,7 @@
       '<div class="bd"><div class="msg">Hi! I\'m Layla 👋 I can book your fiber installation, check your bill or start an eSIM, in under a minute.' +
       '<div class="ar">أهلين! أنا ليلى من أمنية، بقدر أحجزلك تركيب الفايبر أو أشيّك على فاتورتك بأقل من دقيقة.</div></div>' +
       '<div class="chips"><button class="chip" data-m="بدي أركّب فايبر بالبيت">📶 Book fiber</button><button class="chip" data-m="كم فاتورتي هالشهر؟">🧾 My bill</button>' +
-      '<button class="chip" data-m="I want to switch to an eSIM">📱 eSIM</button><button class="chip" data-m="بدي أحكي مع موظف">🎧 Talk to an agent</button></div>' +
+      '<button class="chip" data-m="بدي أحوّل خطي لـ eSIM">📱 eSIM</button><button class="chip" data-m="بدي أحكي مع موظف">🎧 Talk to an agent</button></div>' +
       '<button class="go" id="go">Chat with Layla · احكي مع ليلى</button><div class="ft">Powered by Genesys Cloud</div></div></div>' +
       '<button class="btn" id="btn" aria-label="Chat with Layla"><span class="ring"></span><img src="' + AVATAR + '" alt=""><span class="dot"></span></button>';
     var card = r.getElementById('card'), btn = r.getElementById('btn');

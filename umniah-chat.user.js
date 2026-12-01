@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Umniah - Genesys Messenger demo (ML)
-// @version      1.6
+// @version      1.7
 // @updateURL    https://zakaria2514.github.io/umniah-live/umniah-chat.user.js
 // @downloadURL  https://zakaria2514.github.io/umniah-live/umniah-chat.user.js
 // @description  Shows the Genesys Cloud Messenger (Layla, AVA) on umniah.com in this browser only, with a branded Layla launcher, and hides Umniah's current chat widget.
@@ -17,7 +17,9 @@
   var css = 'iframe[src*="sprinklr" i],iframe[id*="spr" i],iframe[name*="spr" i],iframe[title*="sprinklr" i],' +
     '[id^="spr-"],[id*="sprinklr" i],[class*="sprinklr" i],[class^="spr-"],[class*=" spr-"]{display:none!important;visibility:hidden!important}' +
     /* open the Genesys window on the right, next to Layla's button */
-    '.genesys-mxg-container-frame,.genesys-mxg-launcher-frame{left:auto!important;right:20px!important}';
+    '.genesys-mxg-container-frame,.genesys-mxg-launcher-frame{left:auto!important;right:20px!important}' +
+    '.genesys-mxg-launcher-frame{display:none!important}' +
+    'html:not(.ist-mxg-open) .genesys-mxg-container-frame{visibility:hidden!important;pointer-events:none!important}';
   function addCss() {
     if (document.getElementById('ist-hide-spr')) return;
     var s = document.createElement('style'); s.id = 'ist-hide-spr'; s.textContent = css;
@@ -81,9 +83,10 @@
       '.go:hover{filter:brightness(1.07)}' +
       '.ft{font-size:11px;color:#9aa0b4;text-align:center;margin-top:10px}' +
       '.hide{display:none}' +
+      '.tag{display:inline-block;background:' + RED + ';color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin-bottom:6px}' +
       '</style>' +
       '<div class="card hide" id="card"><div class="hd"><img src="' + AVATAR + '" alt=""><div><b>Layla · ليلى</b><small><i></i>Umniah AI assistant · online now</small></div><button class="x" id="x" aria-label="Close">✕</button></div>' +
-      '<div class="bd"><div class="msg">Hi! I\'m Layla 👋 I can book your fiber installation, check your bill or start an eSIM, in under a minute.' +
+      '<div class="bd"><div class="msg" id="msg">Hi! I\'m Layla 👋 I can book your fiber installation, check your bill or start an eSIM, in under a minute.' +
       '<div class="ar">أهلين! أنا ليلى من أمنية، بقدر أحجزلك تركيب الفايبر أو أشيّك على فاتورتك بأقل من دقيقة.</div></div>' +
       '<div class="chips"><button class="chip" data-m="بدي أركّب فايبر بالبيت">📶 Book fiber</button><button class="chip" data-m="كم فاتورتي هالشهر؟">🧾 My bill</button>' +
       '<button class="chip" data-m="بدي أحوّل خطي لـ eSIM">📱 eSIM</button><button class="chip" data-m="بدي أحكي مع موظف">🎧 Talk to an agent</button></div>' +
@@ -93,7 +96,7 @@
     var shown = false;
     function show(v) { shown = v; card.classList.toggle('hide', !v); }
     function open(text) {
-      show(false); host.style.display = 'none';
+      show(false); host.style.display = 'none'; document.documentElement.classList.add('ist-mxg-open');
       Genesys('command', 'Messenger.open', {}, function () {}, function () {});
       if (text) {
         var sent = false, send = function () {
@@ -113,10 +116,20 @@
     r.getElementById('go').onclick = function () { open(''); };
     Array.prototype.forEach.call(r.querySelectorAll('.chip'), function (c) { c.onclick = function () { open(c.getAttribute('data-m')); }; });
     Genesys('subscribe', 'Messenger.ready', function () { Genesys('command', 'Launcher.hide', {}, function () {}, function () {}); });
-    Genesys('subscribe', 'Messenger.opened', function () { host.style.display = 'none'; });
-    Genesys('subscribe', 'Messenger.closed', function () { host.style.display = 'block'; });
+    Genesys('subscribe', 'Launcher.visible', function () { Genesys('command', 'Launcher.hide', {}, function () {}, function () {}); });
+    Genesys('subscribe', 'Messenger.opened', function () { document.documentElement.classList.add('ist-mxg-open'); host.style.display = 'none'; });
+    Genesys('subscribe', 'Messenger.closed', function () { document.documentElement.classList.remove('ist-mxg-open'); host.style.display = 'block'; });
+    // Predictive Engagement: when Genesys qualifies this visitor (fiber page), Layla shows the action map's own invite text
+    Genesys('subscribe', 'Journey.qualifiedWebMessagingOffer', function (e) {
+      var t = (((e || {}).data || {}).engageContent || {}).offerText || '';
+      if (!t || host.style.display === 'none') return;
+      var m = t.match(/^([^A-Za-z]*?)\s*([A-Za-z].*)$/), ar = m ? m[1].trim() : '', en = m ? m[2].trim() : t;
+      var E = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      r.getElementById('msg').innerHTML = '<span class="tag">📶 Fiber · فايبر</span><br>' + E(en) + (ar ? '<div class="ar">' + E(ar) + '</div>' : '');
+      card.classList.remove('hide'); card.style.animation = 'none'; void card.offsetWidth; card.style.animation = ''; shown = true;
+    });
     // Gentle welcome on pages other than fiber (the fiber page shows the Genesys predictive invite instead)
-    if (!/\/fiber/i.test(location.pathname)) setTimeout(function () { if (!shown && host.style.display !== 'none') show(true); }, 4000);
+    if (!/\/fiber|فايبر/i.test(decodeURIComponent(location.pathname))) setTimeout(function () { if (!shown && host.style.display !== 'none') show(true); }, 4000);
   }
 
   function start() { bootGenesys(); if (document.body) ui(); else document.addEventListener('DOMContentLoaded', ui); }
